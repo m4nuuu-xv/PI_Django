@@ -4,18 +4,26 @@ from . import views
 
 urlpatterns = [
 
-    path('', views.home, name='home'),
+    # Página inicial de escolha
+    path('', views.acesso, name='acesso'),
 
-    path('login/', views.login_view, name='login'),
+    # Login
+    path('login-aluno/', views.login_aluno, name='login_aluno'),
+    path('login-admin/', views.login_admin, name='login_admin'),
 
+    # Página principal
+    path('home/', views.home, name='home'),
+
+    # Logout
     path('logout/', views.logout_view, name='logout'),
 
-    path('agendar/', views.agendar, name='agendar'),
-
+    # Favoritos
     path('favoritos/', views.favoritos, name='favoritos'),
 
+    # Perfil
     path('perfil/', views.perfil, name='perfil'),
 
+    # Detalhes do livro
     path(
         'livro-detalhes/',
         views.livro_detalhes,

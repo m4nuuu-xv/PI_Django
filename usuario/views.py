@@ -3,11 +3,12 @@ from django.shortcuts import render, redirect
 from django.contrib import messages
 from functools import wraps
 
-from .forms import LoginForm
+from .forms import LoginAlunoForm, LoginAdminForm
+from .models import Administrador
 
 
 # ==========================================
-# VERIFICAR SE O ALUNO ESTÁ LOGADO
+# VERIFICAR SE O USUÁRIO ESTÁ LOGADO
 # ==========================================
 
 def matricula_required(view_func):
@@ -16,7 +17,7 @@ def matricula_required(view_func):
     def wrapper(request, *args, **kwargs):
 
         if not request.session.get('matricula'):
-            return redirect('login')
+            return redirect('acesso')
 
         return view_func(request, *args, **kwargs)
 
@@ -24,23 +25,61 @@ def matricula_required(view_func):
 
 
 # ==========================================
-# LOGIN
+# VERIFICAR SE É ADMINISTRADOR
 # ==========================================
 
-def login_view(request):
+def admin_required(view_func):
+
+    @wraps(view_func)
+    def wrapper(request, *args, **kwargs):
+
+        if not request.session.get('matricula'):
+            return redirect('acesso')
+
+        if request.session.get('tipo_usuario') != 'admin':
+            messages.error(
+                request,
+                'Você não tem permissão para acessar essa página.'
+            )
+            return redirect('home')
+
+        return view_func(request, *args, **kwargs)
+
+    return wrapper
+
+
+# ==========================================
+# PÁGINA DE ESCOLHA DE ACESSO
+# ==========================================
+
+def acesso(request):
+
+    if request.session.get('matricula'):
+        return redirect('home')
+
+    return render(request, 'usuario/acesso.html')
+
+
+# ==========================================
+# LOGIN DO ALUNO
+# ==========================================
+
+def login_aluno(request):
 
     if request.session.get('matricula'):
         return redirect('home')
 
     if request.method == 'POST':
 
-        form = LoginForm(request.POST)
+        form = LoginAlunoForm(request.POST)
 
         if form.is_valid():
 
             matricula = form.cleaned_data['matricula']
 
+            request.session.cycle_key()
             request.session['matricula'] = matricula
+            request.session['tipo_usuario'] = 'aluno'
 
             messages.success(
                 request,
@@ -49,20 +88,62 @@ def login_view(request):
 
             return redirect('home')
 
-        else:
-
-            messages.error(
-                request,
-                'Confira a matrícula e preencha os campos corretamente.'
-            )
-
     else:
-
-        form = LoginForm()
+        form = LoginAlunoForm()
 
     return render(
         request,
-        'usuario/login.html',
+        'usuario/login_aluno.html',
+        {'form': form}
+    )
+
+
+# ==========================================
+# LOGIN DO ADMINISTRADOR
+# ==========================================
+
+def login_admin(request):
+
+    if request.session.get('matricula'):
+        return redirect('home')
+
+    if request.method == 'POST':
+
+        form = LoginAdminForm(request.POST)
+
+        if form.is_valid():
+
+            matricula = form.cleaned_data['matricula']
+            senha = form.cleaned_data['senha']
+
+            administrador = Administrador.objects.filter(
+                matricula=matricula
+            ).first()
+
+            if administrador and administrador.verificar_senha(senha):
+
+                request.session.cycle_key()
+                request.session['matricula'] = matricula
+                request.session['tipo_usuario'] = 'admin'
+
+                messages.success(
+                    request,
+                    'Acesso administrativo realizado com sucesso!'
+                )
+
+                return redirect('home')
+
+            messages.error(
+                request,
+                'Matrícula ou senha incorreta.'
+            )
+
+    else:
+        form = LoginAdminForm()
+
+    return render(
+        request,
+        'usuario/login_admin.html',
         {'form': form}
     )
 
@@ -75,7 +156,7 @@ def logout_view(request):
 
     request.session.flush()
 
-    return redirect('login')
+    return redirect('acesso')
 
 
 # ==========================================
