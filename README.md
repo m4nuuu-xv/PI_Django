@@ -23,7 +23,7 @@ Página de perfil do aluno.
 Está sendo usado com as linguagem de programação; HTML, Django, CSS e Banco de Dados.
 
   - Pré-requisitos:
-É necessário ter o VS code, Python, Django, github e navegador e internet. 
+É necessário ter o VS code, Python, Django, github, navegador e internet. 
 
   - Instalação e execução:
 
