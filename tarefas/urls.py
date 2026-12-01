@@ -3,11 +3,18 @@ from django.urls import path
 from . import views
 
 urlpatterns = [
+
     path('', views.tarefas, name='tarefas'),
 
     path('agendar/', views.agendar, name='agendar'),
 
     path('sucesso/', views.sucesso, name='sucesso'),
+
+    path(
+        'minhas-reservas/',
+        views.minhas_reservas,
+        name='minhas_reservas'
+    ),
 
     path(
         'gerenciar-agendamentos/',
@@ -26,4 +33,5 @@ urlpatterns = [
         views.excluir_agendamento,
         name='excluir_agendamento'
     ),
+
 ]

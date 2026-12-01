@@ -46,18 +46,49 @@ def tarefas(request):
 
 def agendar(request):
 
+    if not request.session.get('matricula'):
+        return redirect('acesso')
+
+    matricula_logada = request.session.get('matricula')
+
     if request.method == 'POST':
+
         form = AgendamentoForm(request.POST)
 
         if form.is_valid():
-            form.save()
 
-            request.session['agendamento_confirmado'] = True
+            matricula_digitada = form.cleaned_data['matricula']
 
-            return redirect('sucesso')
+            if matricula_digitada != matricula_logada:
+                form.add_error(
+                    'matricula',
+                    'A matrícula informada não corresponde ao usuário conectado.'
+                )
+
+            elif Agendamento.objects.filter(
+                matricula=matricula_logada,
+                data__gte=date.today()
+            ).exists():
+
+                form.add_error(
+                    None,
+                    'Você já possui uma reserva futura. '
+                    'Consulte Minhas Reservas.'
+                )
+
+            else:
+                agendamento = form.save(commit=False)
+                agendamento.matricula = matricula_logada
+                agendamento.save()
+
+                request.session['agendamento_confirmado'] = True
+
+                return redirect('sucesso')
 
     else:
-        form = AgendamentoForm()
+        form = AgendamentoForm(
+            initial={'matricula': matricula_logada}
+        )
 
     agendamentos_futuros = Agendamento.objects.filter(
         data__gte=date.today()
@@ -66,6 +97,35 @@ def agendar(request):
     return render(request, 'agendar.html', {
         'form': form,
         'agendamentos': agendamentos_futuros
+    })
+
+
+# ==========================================
+# MINHAS RESERVAS
+# ==========================================
+
+def minhas_reservas(request):
+
+    if not request.session.get('matricula'):
+        return redirect('acesso')
+
+    matricula = request.session.get('matricula')
+
+    reservas = Agendamento.objects.filter(
+        matricula=matricula
+    ).order_by('-data', '-hora_inicio')
+
+    reservas_futuras = reservas.filter(
+        data__gte=date.today()
+    )
+
+    reservas_passadas = reservas.filter(
+        data__lt=date.today()
+    )
+
+    return render(request, 'minhas_reservas.html', {
+        'reservas_futuras': reservas_futuras,
+        'reservas_passadas': reservas_passadas
     })
 
 

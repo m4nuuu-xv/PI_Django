@@ -48,6 +48,14 @@
                             </a>
                         </li>
 
+                        {% if request.session.tipo_usuario == 'aluno' %}
+                            <li class="nav-item">
+                                <a class="nav-link" href="{% url 'minhas_reservas' %}">
+                                    Minhas Reservas
+                                </a>
+                            </li>
+                        {% endif %}
+
                         <li class="nav-item">
                             <a class="nav-link" href="{% url 'favoritos' %}">
                                 Favoritos
