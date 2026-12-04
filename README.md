@@ -28,13 +28,21 @@ Está sendo usado com as linguagem de programação; HTML, Django, CSS e Banco d
   - Instalação e execução:
 
 1 - Com o VS Code aberto e o link do repositório do GitHub copiado, abra o terminal e digite git clone LINK_DO_REPOSITORIO. 
+
 2 - Após clonar o projeto, entre na pasta criada utilizando o comando cd PI_Django. 
+
 3 - Em seguida, crie o ambiente virtual com o comando python -m venv venv 
+
 4 - ative-o utilizando venv\Scripts\activate. 
+
 5 - Com o ambiente virtual ativado, instale as dependências do projeto através do comando pip install -r requirements.txt
+
 7 - Aplique as migrações do banco de dados executando o comando python manage.py migrate 
+
 8 - Depois disso, digite python manage.py runserver no terminal e aguarde até que o Django inicie o servidor. 
+
 9 - Quando aparecer a mensagem indicando que o servidor está rodando, o projeto estará pronto para ser acessado. 
+
 10 - Por fim, abra o navegador e digite o endereço http://localhost:8000/.
 
   - Discentes
